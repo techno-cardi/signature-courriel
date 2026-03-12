@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Générateur de signature — Cardinal-Roy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c8102e;
+    --orange: #e87722;
+    --dark: #1a1a1a;
+    --mid: #444;
+    --light: #f7f5f2;
+    --border: #e2ddd8;
+    --white: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--white);
+    border-bottom: 3px solid var(--red);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  header img { height: 42px; width: auto; }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    color: var(--dark);
+    font-weight: 400;
+  }
+  header h1 span { color: var(--red); }
+
+  /* ── Layout ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    main { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+  }
+
+  /* ── Form Panel ── */
+  .panel {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .panel h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--dark);
+  }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 6px;
+    margin-top: 18px;
+  }
+  label:first-of-type { margin-top: 0; }
+
+  input[type="text"], input[type="email"] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--dark);
+    background: var(--white);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  input:focus { border-color: var(--red); }
+  #courriel-wrapper:focus-within { border-color: var(--red); }
+  input::placeholder { color: #bbb; }
+
+  .hint {
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-top: 4px;
+  }
+
+  .btn-generate {
+    margin-top: 28px;
+    width: 100%;
+    padding: 13px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-generate:hover { background: #a50d24; }
+  .btn-generate:active { transform: scale(0.98); }
+
+  /* ── Success Banner ── */
+  .success-banner {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: #f0faf4;
+    border: 1.5px solid #86efac;
+    border-left: 4px solid #1a9e5f;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    color: #166534;
+    line-height: 1.5;
+    animation: slideDown 0.25s ease;
+  }
+  .success-banner.visible { display: flex; align-items: flex-start; gap: 10px; }
+  .success-banner svg { flex-shrink: 0; margin-top: 1px; color: #1a9e5f; }
+  .success-banner a {
+    color: #1a9e5f;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .success-banner a:hover { color: #166534; }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Outlook Mockup ── */
+  .outlook-mockup {
+    display: none;
+    margin-top: 20px;
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  .outlook-mockup.visible { display: block; }
+  .ow-topbar {
+    background: #0078d4;
+    padding: 0 14px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ow-topbar-logo { font-size: 13px; color: #fff; font-weight: 600; }
+  .ow-topbar-actions { display: flex; gap: 6px; }
+  .ow-topbar-actions span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+    background: rgba(255,255,255,0.15);
+    padding: 3px 9px;
+    border-radius: 3px;
+  }
+  .ow-compose-header {
+    background: #f5f5f5;
+    border-bottom: 0.5px solid #e0e0e0;
+    padding: 7px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ow-compose-title { font-size: 12px; font-weight: 600; color: #1f1f1f; }
+  .ow-compose-close { font-size: 13px; color: #616161; }
+  .ow-fields { padding: 0 14px; border-bottom: 0.5px solid #e0e0e0; }
+  .ow-field {
+    display: flex;
+    align-items: center;
+    border-bottom: 0.5px solid #ebebeb;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .ow-field:last-child { border-bottom: none; }
+  .ow-field-label { color: #616161; width: 46px; flex-shrink: 0; }
+  .ow-field-chip {
+    background: #e8f0fe;
+    border: 0.5px solid #c5d4f5;
+    border-radius: 3px;
+    padding: 1px 7px;
+    font-size: 11px;
+    color: #1a56b0;
+  }
+  .ow-toolbar {
+    background: #fafafa;
+    border-bottom: 0.5px solid #e0e0e0;
+    padding: 4px 12px;
+    display: flex;
+    gap: 4px;
+  }
+  .ow-toolbar-btn { font-size: 11px; color: #616161; padding: 3px 5px; border-radius: 3px; }
+  .ow-body-area {
+    padding: 12px 14px 4px;
+    font-size: 12px;
+    color: #a0a0a0;
+  }
+  .ow-sig-area { padding: 4px 14px 14px; }
+  .ow-sig-inner {
+    display: inline-block;
+    border-top: 3px solid #c8102e;
+    padding-top: 9px;
+  }
+  .ow-sig-inner p { margin: 0 0 2px 0; font-family: Arial, sans-serif; }
+  .ow-mockup-label {
+    font-size: 0.72rem;
+    color: #aaa;
+    text-align: center;
+    padding: 6px 0 2px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  /* ── Preview Panel ── */
+  .preview-panel {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .preview-panel h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    color: var(--dark);
+  }
+
+  #signature-preview {
+    background: #fff;
+    padding: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    min-height: 120px;
+    margin-bottom: 20px;
+  }
+
+  .copy-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-copy {
+    flex: 1;
+    padding: 11px 16px;
+    border-radius: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 2px solid var(--red);
+    background: white;
+    color: var(--red);
+  }
+  .btn-copy:hover { background: var(--red); color: white; }
+  .btn-copy.copied { background: #1a9e5f; border-color: #1a9e5f; color: white; }
+
+  /* ── Instructions ── */
+  .instructions {
+    margin-top: 40px;
+    grid-column: 1 / -1;
+  }
+  .instructions h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin-bottom: 20px;
+    color: var(--dark);
+  }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 640px) { .steps-grid { grid-template-columns: 1fr; } }
+
+  .steps-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .steps-card h3 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+  }
+  .badge.blue { background: #0066cc; }
+
+  ol {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  ol li {
+    font-size: 0.88rem;
+    color: var(--mid);
+    line-height: 1.5;
+  }
+  ol li strong { color: var(--dark); }
+
+  .tip {
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: #fff8f0;
+    border-left: 3px solid var(--orange);
+    border-radius: 4px;
+    font-size: 0.82rem;
+    color: #7a5200;
+    line-height: 1.5;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: #bbb;
+    font-size: 0.9rem;
+  }
+  .empty-state svg { margin-bottom: 10px; opacity: 0.3; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="data:image/jpeg;base64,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" alt="Cardinal-Roy">
+  <h1>Générateur de <span>signature courriel</span></h1>
+</header>
+
+<main>
+  <!-- Form -->
+  <div class="panel">
+    <h2>Vos informations</h2>
+
+    <label for="prenom">Prénom et nom</label>
+    <input type="text" id="prenom" placeholder="ex. : Marie Dupont">
+
+    <label for="corps">Corps d'emploi</label>
+    <input type="text" id="corps" placeholder="ex. : Enseignante de mathématiques">
+    <p class="hint">Incluez la matière directement ici si applicable.</p>
+
+    <label>Rôle de tuteur/tutrice <span style="font-weight:400;text-transform:none;font-size:0.78rem;">(optionnel)</span></label>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <select id="tuteur-genre" style="padding:10px 12px; border:1.5px solid #e2ddd8; border-radius:7px; font-family:inherit; font-size:0.95rem; color:#1a1a1a; background:#fff; outline:none; cursor:pointer;">
+        <option value="">— Aucun —</option>
+        <option value="Tuteur">Tuteur</option>
+        <option value="Tutrice">Tutrice</option>
+        <option value="Tuteur·trice">Tuteur·trice</option>
+      </select>
+      <span id="tuteur-preposition" style="color:#aaa; font-size:0.85rem; white-space:nowrap;">du groupe / des groupes</span>
+      <input type="text" id="tuteur" placeholder="ex. : 301 ou 11-12-13" style="flex:1; min-width:100px;" oninput="majPreposition()">
+    </div>
+    <p class="hint">Laissez « Aucun » si non applicable. Un seul numéro (ex. : 301) écrira « du groupe » ; plusieurs (ex. : 11-12-13) écrira « des groupes ».</p>
+    <p id="tuteur-erreur" style="display:none; color:#c8102e; font-size:0.8rem; margin-top:6px;">&#9888; Veuillez choisir Tuteur, Tutrice ou Tuteur·trice avant d&rsquo;entrer des groupes.</p>
+
+    <label for="courriel">Adresse courriel</label>
+    <div style="display:flex; align-items:center; border:1.5px solid var(--border); border-radius:7px; overflow:hidden; background:var(--white); transition:border-color 0.2s;" id="courriel-wrapper">
+      <input type="text" id="courriel" placeholder="prenom.nom" style="flex:1; border:none; border-radius:0; padding:10px 0 10px 14px; outline:none; font-family:'DM Sans',sans-serif; font-size:0.95rem; color:var(--dark); min-width:0;" oninput="normaliserCourriel(this)" onkeydown="if(event.key==='Enter') generer()">
+      <span style="padding:10px 14px 10px 4px; font-size:0.95rem; color:#888; background:var(--white); white-space:nowrap; user-select:none;">@cssc.gouv.qc.ca</span>
+    </div>
+    <p class="hint">Entrez seulement la partie avant le @</p>
+    <p id="courriel-erreur" style="display:none; color:#c8102e; font-size:0.8rem; margin-top:6px;">⚠ Veuillez utiliser votre adresse <strong>@cssc.gouv.qc.ca</strong> (et non @cscapitale.qc.ca).</p>
+
+    <button class="btn-generate" onclick="generer()">✦ Générer ma signature</button>
+
+    <div class="success-banner" id="success-banner">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      <span>Signature générée ! Consultez <a onclick="scrollToInstructions()">les instructions plus bas</a> pour savoir comment l'appliquer dans Outlook.</span>
+    </div>
+  </div>
+
+  <!-- Preview -->
+  <div class="preview-panel">
+    <h2>Aperçu de la signature</h2>
+
+    <div id="signature-preview">
+      <div class="empty-state">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <p>Remplissez le formulaire<br>et cliquez sur Générer.</p>
+      </div>
+    </div>
+
+    <div class="copy-actions">
+      <button class="btn-copy" id="btn-copy" onclick="copierSignature()" style="display:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copier la signature
+      </button>
+    </div>
+
+    <div class="outlook-mockup" id="outlook-mockup">
+      <div class="ow-mockup-label">Aperçu dans Outlook Web</div>
+      <div class="ow-topbar">
+        <span class="ow-topbar-logo">Outlook</span>
+        <div class="ow-topbar-actions"><span>Envoyer</span><span>Ignorer</span></div>
+      </div>
+      <div class="ow-compose-header">
+        <span class="ow-compose-title">Nouveau message</span>
+        <span class="ow-compose-close">✕</span>
+      </div>
+      <div class="ow-fields">
+        <div class="ow-field">
+          <span class="ow-field-label">À</span>
+          <span class="ow-field-chip">destinataire@exemple.com</span>
+        </div>
+        <div class="ow-field">
+          <span class="ow-field-label">Objet</span>
+          <span style="font-size:12px; color:#1f1f1f;">Votre objet ici</span>
+        </div>
+      </div>
+      <div class="ow-toolbar">
+        <span class="ow-toolbar-btn"><b>G</b></span>
+        <span class="ow-toolbar-btn"><i>I</i></span>
+        <span class="ow-toolbar-btn"><u>S</u></span>
+        <span class="ow-toolbar-btn" style="margin-left:4px;">Corps ▾</span>
+        <span class="ow-toolbar-btn">11 ▾</span>
+      </div>
+      <div class="ow-body-area">Votre message ici…</div>
+      <div class="ow-sig-area">
+        <div class="ow-sig-inner" id="ow-sig-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instructions -->
+  <div class="instructions" id="instructions">
+    <h2>📋 Comment installer sa signature dans Outlook</h2>
+    <div class="steps-grid">
+
+      <div class="steps-card">
+        <h3><span class="badge blue">Web</span> Outlook Web (navigateur)</h3>
+        <ol>
+          <li>Générez et <strong>copiez</strong> votre signature ci-dessus.</li>
+          <li>Ouvrez <strong>outlook.office.com</strong> et connectez-vous.</li>
+          <li>Cliquez sur l'icône <strong>⚙ Paramètres</strong> (roue dentée, en haut à droite).</li>
+          <li>Cherchez <strong>« Signature »</strong> dans la barre de recherche des paramètres.</li>
+          <li>Cliquez sur <strong>« Signatures électroniques »</strong>.</li>
+          <li>Créez une nouvelle signature et <strong>collez</strong> (Ctrl+V) dans la zone de texte.</li>
+          <li>Nommez-la et cochez <strong>« Utiliser par défaut »</strong> pour les nouveaux courriels.</li>
+          <li>Cliquez sur <strong>Enregistrer</strong>.</li>
+        </ol>
+        <div class="tip">💡 Assurez-vous de coller dans la zone de composition rich text (pas en texte brut) pour conserver la mise en forme.</div>
+      </div>
+
+      <div class="steps-card">
+        <h3><span class="badge">Bureau</span> Outlook pour Windows</h3>
+        <ol>
+          <li>Générez et <strong>copiez</strong> votre signature ci-dessus.</li>
+          <li>Ouvrez Outlook et cliquez sur <strong>Nouveau message</strong>.</li>
+          <li>Dans le ruban, allez dans l'onglet <strong>Message</strong> → <strong>Signature</strong> → <strong>Signatures…</strong></li>
+          <li>Cliquez sur <strong>Nouveau</strong>, donnez un nom à votre signature.</li>
+          <li>Dans la zone de texte en bas, <strong>collez</strong> votre signature (Ctrl+V).</li>
+          <li>Sous <strong>Choisir la signature par défaut</strong>, sélectionnez-la pour les nouveaux messages.</li>
+          <li>Cliquez sur <strong>OK</strong>.</li>
+        </ol>
+        <div class="tip">💡 Si les images n'apparaissent pas à la première utilisation, allez dans Fichier → Options → Centre de gestion de la confidentialité → Paramètres → Téléchargement automatique des images.</div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+const LOGO = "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";
+
+function normaliserCourriel(input) {
+  // Capitalise chaque segment (prenom.nom → Prenom.Nom)
+  const val = input.value;
+  const capitalisé = val.split('.').map(segment =>
+    segment.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join('-')
+  ).join('.');
+  input.value = capitalisé;
+}
+
+function majPreposition() {
+  const tuteur = document.getElementById('tuteur').value.trim();
+  const label = document.getElementById('tuteur-preposition');
+  if (!tuteur) {
+    label.textContent = 'du groupe / des groupes';
+  } else {
+    const plusieurs = /[-,;\/]/.test(tuteur) || tuteur.trim().split(/\s+/).length > 1;
+    label.textContent = plusieurs ? 'des groupes' : 'du groupe';
+  }
+}
+
+function generer() {
+  const nom = document.getElementById("prenom").value.trim();
+  const corps = document.getElementById("corps").value.trim();
+  const tuteurGenre = document.getElementById("tuteur-genre").value.trim();
+  const tuteur = document.getElementById("tuteur").value.trim();
+  const courrielLocal = document.getElementById("courriel").value.trim();
+  const courriel = courrielLocal ? courrielLocal + "@cssc.gouv.qc.ca" : "";
+
+  const erreurCourriel = document.getElementById("courriel-erreur");
+  const inputCourriel = document.getElementById("courriel");
+  const wrapperCourriel = document.getElementById("courriel-wrapper");
+
+  if (!nom || !corps || !courrielLocal) {
+    alert("Veuillez remplir au moins le nom, le corps d\'emploi et l\'adresse courriel.");
+    return;
+  }
+
+  // Le domaine est toujours @cssc.gouv.qc.ca, pas besoin de valider
+  erreurCourriel.style.display = "none";
+  wrapperCourriel.style.borderColor = "";
+
+  let lignes = `
+    <p style="margin:0 0 2px 0; font-size:14px; font-weight:bold; color:#222;">${escHtml(nom)}</p>
+    <p style="margin:0 0 2px 0; font-size:13px; color:#444;">${escHtml(corps)}</p>
+  `;
+  const erreurTuteur = document.getElementById("tuteur-erreur");
+  if (tuteur && !tuteurGenre) {
+    erreurTuteur.style.display = "block";
+    document.getElementById("tuteur-genre").style.borderColor = "#c8102e";
+    document.getElementById("tuteur-genre").focus();
+    return;
+  } else {
+    erreurTuteur.style.display = "none";
+    document.getElementById("tuteur-genre").style.borderColor = "";
+  }
+
+  if (tuteurGenre && tuteur) {
+    const plusieursGroupes = /[-,;\/]/.test(tuteur) || tuteur.trim().split(/\s+/).length > 1;
+    const preposition = plusieursGroupes ? "des groupes" : "du groupe";
+    lignes += `<p style="margin:0 0 2px 0; font-size:13px; color:#444;">${escHtml(tuteurGenre)} ${preposition} ${escHtml(tuteur)}</p>`;
+  }
+  lignes += `
+    <p style="margin:0 0 2px 0; font-size:13px; color:#444;">École secondaire Cardinal-Roy</p>
+    <p style="margin:0 0 2px 0; font-size:13px; color:#444;">Centre de services scolaire de la Capitale</p>
+    <p style="margin:0 0 2px 0; font-size:13px; color:#444;">50, rue du Cardinal-Maurice-Roy</p>
+    <p style="margin:0 0 2px 0; font-size:13px; color:#444;">Québec (Québec) G1K 8S9</p>
+    <p style="margin:0 0 2px 0; font-size:13px; color:#444;">418 686-4673</p>
+    <p style="margin:0 0 2px 0;"><a href="mailto:${escHtml(courriel)}" style="font-size:12px; color:#0066cc;">${escHtml(courriel)}</a></p>
+    <p style="margin:0 0 10px 0;"><a href="https://ecole-cardinal-roy.cssc.gouv.qc.ca/" style="font-size:12px; color:#0066cc;">https://ecole-cardinal-roy.cssc.gouv.qc.ca/</a></p>
+    <img src="data:image/jpeg;base64,${LOGO}" alt="École Cardinal-Roy" style="height:50px; width:auto; margin-bottom:2px; display:block;">
+    <p style="margin:1px 0 0 0; font-size:12px;">
+      <span style="color:#c8102e; font-weight:bold;">Ouverture d&rsquo;esprit</span>,
+      <span style="color:#e87722; font-weight:bold;">Respect</span>,
+      <span style="font-weight:bold;">Persévérance.</span>
+    </p>
+  `;
+
+  const sig = `<table cellpadding="0" cellspacing="0" border="0" style="border-top:3px solid #c8102e; padding-top:12px; max-width:600px; font-family:Arial, sans-serif;">
+  <tr><td style="vertical-align:top;">${lignes}</td></tr>
+</table>`;
+
+  document.getElementById("signature-preview").innerHTML = sig;
+  document.getElementById("btn-copy").style.display = "flex";
+  document.getElementById("btn-copy").classList.remove("copied");
+  document.getElementById("btn-copy").innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier la signature';
+
+  // Outlook mockup
+  const owSig = document.getElementById("ow-sig-content");
+  let owLignes = `
+    <p style="font-size:13px; font-weight:bold; color:#222;">${escHtml(nom)}</p>
+    <p style="font-size:12px; color:#444;">${escHtml(corps)}</p>
+  `;
+  if (tuteurGenre && tuteur) {
+    const plusieursGroupes = /[-,;\/]/.test(tuteur) || tuteur.trim().split(/\s+/).length > 1;
+    const prep = plusieursGroupes ? "des groupes" : "du groupe";
+    owLignes += `<p style="font-size:12px; color:#444;">${escHtml(tuteurGenre)} ${prep} ${escHtml(tuteur)}</p>`;
+  }
+  owLignes += `
+    <p style="font-size:12px; color:#444;">École secondaire Cardinal-Roy</p>
+    <p style="font-size:12px; color:#444;">Centre de services scolaire de la Capitale</p>
+    <p style="font-size:12px; color:#444;">50, rue du Cardinal-Maurice-Roy</p>
+    <p style="font-size:12px; color:#444;">Québec (Québec) G1K 8S9</p>
+    <p style="font-size:12px; color:#444;">418 686-4673</p>
+    <p style="font-size:12px;"><a href="mailto:${escHtml(courriel)}" style="color:#0066cc;">${escHtml(courriel)}</a></p>
+    <p style="font-size:12px; margin-bottom:6px;"><a href="https://ecole-cardinal-roy.cssc.gouv.qc.ca/" style="color:#0066cc;">https://ecole-cardinal-roy.cssc.gouv.qc.ca/</a></p>
+    <img src="data:image/jpeg;base64,${LOGO}" alt="École Cardinal-Roy" style="height:36px; width:auto; display:block; margin-bottom:4px;">
+    <p style="font-size:11px; margin:0;">
+      <span style="color:#c8102e; font-weight:bold;">Ouverture d&rsquo;esprit</span>,
+      <span style="color:#e87722; font-weight:bold;">Respect</span>,
+      <span style="font-weight:bold;">Persévérance.</span>
+    </p>
+  `;
+  owSig.innerHTML = owLignes;
+  document.getElementById("outlook-mockup").classList.add("visible");
+
+  const banner = document.getElementById("success-banner");
+  banner.classList.remove("visible");
+  void banner.offsetWidth; // force reflow pour relancer l'animation
+  banner.classList.add("visible");
+  setTimeout(() => banner.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+}
+
+function scrollToInstructions() {
+  document.getElementById("instructions").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+async function copierSignature() {
+  const preview = document.getElementById("signature-preview");
+  const html = preview.innerHTML;
+
+  try {
+    // Try ClipboardItem (rich HTML copy)
+    const blob = new Blob([html], { type: "text/html" });
+    const item = new ClipboardItem({ "text/html": blob });
+    await navigator.clipboard.write([item]);
+  } catch (e) {
+    // Fallback: select and copy
+    const range = document.createRange();
+    range.selectNodeContents(preview);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    document.execCommand("copy");
+    sel.removeAllRanges();
+  }
+
+  const btn = document.getElementById("btn-copy");
+  btn.classList.add("copied");
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copié !';
+  setTimeout(() => {
+    btn.classList.remove("copied");
+    btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier la signature';
+  }, 2500);
+}
+</script>
+</body>
+</html>
